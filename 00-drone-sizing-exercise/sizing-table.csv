@@ -1,7 +1,0 @@
-﻿Component,"Part found (name, link, or datasheet)",Mass (g),Price ($),Notes
-Frame (just as sa reference),Link,57,54.99,5 incher
-Flight Controller,Link,5,64.99,fits the mount of the reference frame (20x20mm). Stack. 
-4-1 ESC,Link,14,56.99,Stacks on the Flight controller (20x20) with a amp rating of 60
-Motor,Link,34,33.99,"2307 stator, 12N14P"
-Propellers,Link,4.6,3.99,Experimenting with different propellers is recommended
-Total,,114.6,214.95,
