@@ -6,7 +6,7 @@ defense this semester, they ask exactly these questions.
 
 | # | Date | Decision | Alternatives considered | Criteria used | Evidence (link) | Assumptions still uncertain |
 |---|---|---|---|---|---|---|
-| 1 | | *e.g. Sizing exercise: chose the unmanned track* | *unmanned, manned* | *component availability, familiarity, scope* | *`00-drone-sizing-exercise/sizing-table.csv`* | *how these numbers compare to the real course constraints, not yet set* |
+| 1 | 8/21 | Choose track B - Human-piloted drone | unmanned | time constraints - I will be graduated before the semester where we do automation  | https://github.com/Millo2004/mmae477-portfolio-VillasenorCesena/blob/main/00-drone-sizing-exercise/sizing-table.csv | not knowledgable enough to kow what i don't know |
 | 2 | | | | | | |
 
 **A good row survives the question: "Why should I believe this was the right
