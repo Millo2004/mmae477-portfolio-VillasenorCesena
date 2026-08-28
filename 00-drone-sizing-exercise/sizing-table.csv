@@ -1,0 +1,7 @@
+﻿Component,"Part found (name, link, or datasheet)",Mass (g),Price ($),Notes
+Frame (just as a reference),https://www.getfpv.com/multi-rotor-frames/5-quad-frames/flyfishrc-tony-5-o4-pro-sub250-freestyle-frame-kit.html,57,54.99,5 incher
+Flight Controller,https://www.getfpv.com/electronics/flight-controllers/axisflying-argus-mini-f7-flight-controller-icm42688-20x20.html,5,64.99,fits the mount of the reference frame (20x20mm). Stack. 
+4-1 ESC,https://www.getfpv.com/electronics/electronic-speed-controllers-esc/4-in-1-esc-s/hglrc-mini-v1-60a-8s-bl32-4-in-1-esc.html,14,56.99,Stacks on the Flight controller (20x20) with a amp rating of 60
+Motor,https://www.getfpv.com/lumenier-2307-johnnyfpv-v3-pro-cinematic-motor.html,34,33.99,"2307 stator, 12N14P"
+Propellers,https://www.getfpv.com/propellers/mini-quad-propellers/hqprop-d4x5x3-polycarbonate-3-blade-propeller-set-of-4.html,4.6,3.99,Experimenting with different propellers is recommended
+Total,,114.6,214.95,
