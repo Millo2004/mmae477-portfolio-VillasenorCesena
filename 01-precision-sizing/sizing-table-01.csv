@@ -1,0 +1,18 @@
+﻿Component,Onboard or Ground,Qty,Unit mass (g),Total mass (g),Part found (name + link),Price ($),Notes
+Frame,Onboard,1,100,100,n/a - assumed,n/a,"FIXED VALUE - designed later in the course, do not change"
+Wiring / Connectors / Power Distribution,Onboard,1,20,20,n/a - assumed,n/a,"FIXED VALUE - given allowance, do not change"
+Motors,Onboard,4,33.4,133.6,https://www.getfpv.com/t-motor-f60-pro-iv-motor.html,26.99,2550 KV - thurst source: https://dronehitech.com/t-motor-f60-pro-iv-review-and-thrust-test/
+ESC (4-in-1),Onboard,1,14,14,https://www.getfpv.com/electronics/electronic-speed-controllers-esc/4-in-1-esc-s/hglrc-mini-v1-60a-8s-bl32-4-in-1-esc.html,56.99,
+Propellers (+ spares),Onboard,4,4.6,18.4,https://www.getfpv.com/propellers/mini-quad-propellers/hqprop-d4x5x3-polycarbonate-3-blade-propeller-set-of-4.html,3.99,buy spares; only the 4 flying count toward mass
+Battery (LiPo),Onboard,1,215,211,https://www.getfpv.com/tattu-r-line-version-3-0-2000mah-4s-120c-lipo-battery.html,$58.49 ,
+Flight Controller,Onboard,1,5,5,https://www.getfpv.com/electronics/flight-controllers/axisflying-argus-mini-f7-flight-controller-icm42688-20x20.html,64.99,
+RC Receiver,Onboard,1,0.8,0.8,https://www.getfpv.com/radiomaster-xr2-nano-elrs-2-4ghz-receiver.html,12.99,receiver only - matched to your transmitter
+RC Transmitter,Ground - excluded,1,,,https://www.getfpv.com/radiomaster-rp1-v2-expresslrs-2-4ghz-nano-receiver-w-65mm-ufl-t-antenna.html,24.99,handheld controller; does not count toward vehicle mass
+Companion Computer (Track A only),Onboard,1,,,,,leave blank if Track B
+Camera (Track A only),Onboard,1,,,,,leave blank if Track B
+GPS Module (Track A only),Onboard,1,,,,,leave blank if Track B
+Total (Onboard only),,,,502.8,,,sum of Total mass for all Onboard rows - this is your W
+,,,,,,,
+T_Hover (per motor),125.7,,,,,,
+Thurst,1436,,,,,,
+Margin (%),8.753481894,,,,,,
