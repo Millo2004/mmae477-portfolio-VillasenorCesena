@@ -2,50 +2,44 @@
 
 ## What changed since your last pass (01)
 
-*(A few sentences: anything you caught or revised in your `01` numbers
-while pulling T_hover forward into this pass?)*
+Used the previous hover thrust of 125.7 gf and added the effect of arm self-weight on shear force and bending moment.
 
 
 ## Your numbers
 
-- P = T_hover, per-motor hover thrust from `01` (gf):
-- Arm length, L (mm): 120 (given)
-- M(0), idealized / point-load-only (gf·mm):
+- P = T_hover: 125.7 gf
+- Arm length, L: 120 mm
+- M(0), idealized: 15084 gf·mm
 
 **Analysis 1 — flat plate**
-- Material (CF or aluminum):
-- Part sourced (name + link):
-- Width x thickness (mm):
-- Density, rho, and where it came from (g/mm³ or g/cm³ + source):
-- Area, A (mm²):
-- w0 = rho x A (gf/mm):
-- Total arm self-weight, w0 x L (gf):
-- M(0) with self-weight included (gf·mm):
-- Change in M(0) from self-weight, as a percent of the idealized value:
+- Material: Aluminum
+- Part sourced: Online Metals 6061-T6511 Aluminum Rectangle Bar, 1/8" x 1/2"
+- Link: https://www.onlinemetals.com/en/buy/aluminum/0-125-x-0-5-aluminum-rectangle-bar-6061-t6511-extruded/pid/20371
+- Width x thickness: 12.7 mm x 3.175 mm
+- Density: 2.70 g/cm³
+- Area: 40.32 mm²
+- w0: 0.10887 gf/mm
+- Total arm self-weight: 13.06 gf
+- M(0) with self-weight: 14300.14 gf·mm
+- Change from idealized: -5.20%
 
 **Analysis 2 — round tube**
-- Material (the other one — CF or aluminum):
-- Part sourced (name + link):
-- Outer diameter x wall thickness (mm):
-- Density, rho, and where it came from (g/mm³ or g/cm³ + source):
-- Area, A (mm²):
-- w0 = rho x A (gf/mm):
-- Total arm self-weight, w0 x L (gf):
-- M(0) with self-weight included (gf·mm):
-- Change in M(0) from self-weight, as a percent of the idealized value:
+- Material: Carbon fiber
+- Part sourced: DragonPlate 10 mm OD x 0.288" ID Carbon Fiber Tube
+- Link: https://dragonplate.com/dragonplate-carbon-tube-10mm-od-x-288id-x-24
+- Outer diameter x wall thickness: 10 mm x ~1.34 mm
+- Density: 1.55 g/cm³
+- Area: 36.51 mm²
+- w0: 0.05659 gf/mm
+- Total arm self-weight: 6.79 gf
+- M(0) with self-weight: 14676.55 gf·mm
+- Change from idealized: -2.70%
 
 ## Comparing the two
 
-- Which of your two candidates has the lower M(0) — the plate or the tube?
-- Your best guess as to why: is it mostly the material (density
-  difference), mostly the shape (area difference), or genuinely both? You
-  don't have enough data here to prove it cleanly — say what you'd need to
-  check to actually isolate the cause.
-- Is self-weight actually negligible for a build this size? What would
-  have to change (bigger arm, heavier material, lighter thrust) for that
-  answer to flip?
+The aluminum plate had the lower M(0) because its larger self-weight opposed more of the motor thrust. The difference is probably caused by both material density and geometry since both changed between the two designs. Self-weight has a noticeable but relatively small effect at this scale.
 
 ## Anything still hard to pin down
 
-*(What's still an assumption or a guess here, and why? Real gaps are fine
-to name.)*
+
+It is difficult to tell how much of the difference comes from material versus geometry without comparing the same shape in both materials.
