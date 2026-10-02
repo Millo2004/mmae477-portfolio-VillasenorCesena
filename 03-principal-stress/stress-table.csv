@@ -1,0 +1,5 @@
+﻿location,x_mm,y_mm,sigma_x_gf_mm2,tau_xy_gf_mm2,sigma1_gf_mm2,sigma2_gf_mm2,theta_p_deg,sigma_vM_gf_mm2
+root_neutral_axis,0,0,0,4.1902,4.1902,-4.1902,45,7.2577
+root_top_surface,0,1.5875,670.194,0,670.194,0,0,670.194
+mid_neutral_axis,60,0,0,4.4331,4.4331,-4.4331,45,7.6784
+mid_top_surface,60,1.5875,344.281,0,344.281,0,0,344.281
