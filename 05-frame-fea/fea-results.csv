@@ -1,8 +1,8 @@
 run,geometry,load_case,mesh_refinement,num_elements,load_per_motor_gf,load_per_motor_N,max_disp_mm,tip_disp_probe_mm,stress_type,max_stress_MPa,max_stress_gf_mm2,max_stress_location,arm_mid_stress_MPa,arm_mid_stress_gf_mm2
 fillet_1,fillet,hover,1 (default),5605,125.7,1.2327,0.166,0.1316,von Mises,6.946,708.28,Inside arm-root fillet away from fixed holes,2.095,213.63
-fillet_2,fillet,hover,2,,,,,,,,,,,
-fillet_3,fillet,hover,3 (finest),,,,,,,,,,,
-sharp_1,sharp,hover,1 (default),,,,,,,,,,,
-sharp_2,sharp,hover,2,,,,,,,,,,,
-sharp_3,sharp,hover,3 (finest),,,,,,,,,,,
-fullthrottle,fillet,full_throttle,3 (finest),,,,,,,,,,,
+fillet_2,fillet,hover,2,6486,125.7,1.2327,0.1657,0.1314,von Mises,6.715,684.74,Lower-left arm-root fillet away from fixed holes,2.078,211.90
+fillet_3,fillet,hover,3 (finest),8684,125.7,1.2327,0.1658,0.1315,von Mises,6.933,706.97,Lower-right arm-root fillet away from fixed holes,2.090,213.12
+sharp_1,sharp,hover,1 (default),2957,125.7,1.2327,0.1659,0.1316,von Mises,4.563,465.30,Sharp arm-root corner excluding fixed-hole maximum,2.147,218.93
+sharp_2,sharp,hover,2,3256,125.7,1.2327,0.1664,0.132,von Mises,6.028,614.68,Sharp arm-root corner excluding global maximum,2.147,218.93
+sharp_3,sharp,hover,3 (finest),3617,125.7,1.2327,0.1659,0.1315,von Mises,6.821,695.55,Sharp corner away from constrained center holes,2.124,216.59
+fullthrottle,fillet,full_throttle,3 (finest),8684,1252,12.278,1.651,1.309,von Mises,69.06,7042.16,Lower-right arm-root fillet away from fixed holes,20.82,2123.05
