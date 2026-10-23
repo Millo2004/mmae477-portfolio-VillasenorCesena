@@ -1,5 +1,5 @@
 run,geometry,load_case,mesh_refinement,num_elements,load_per_motor_gf,load_per_motor_N,max_disp_mm,tip_disp_probe_mm,stress_type,max_stress_MPa,max_stress_gf_mm2,max_stress_location,arm_mid_stress_MPa,arm_mid_stress_gf_mm2
-fillet_1,fillet,hover,1 (default),,,,,,,,,,,
+fillet_1,fillet,hover,1 (default),5605,125.7,1.2327,0.166,0.1316,von Mises,6.946,708.28,Inside arm-root fillet away from fixed holes,2.095,213.63
 fillet_2,fillet,hover,2,,,,,,,,,,,
 fillet_3,fillet,hover,3 (finest),,,,,,,,,,,
 sharp_1,sharp,hover,1 (default),,,,,,,,,,,
