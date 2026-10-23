@@ -1,0 +1,4 @@
+﻿b_mm,h_mm,I_mm4,P_gf,E_GPa,E_gf_mm2,EI_gf_mm2,y_hand_mm,y_fea_mm,pct_diff_defl,sigma_vm_root_hand_gf_mm2,sigma_vm_root_fea_gf_mm2,sigma_vm_mid_hand_gf_mm2,sigma_vm_mid_fea_gf_mm2,Measurement,Hand,FEA,Difference,
+12.7,3.175,33.873,125.7,68.9,7025870.8,"237,987,322.50",0.30423,0.2981,2.01,670.194,501.3963,344.281,352.9251,Deflection,0.30423 mm,0.2981 mm,2.01%,The 68.9 GPa elastic modulus is consistent with the ASM/MatWeb 6061-T6/T651 material data sheet.
+,,,,,,,,,,,,,,Root stress,670.194 gf/mm²,501.40 gf/mm²,25.19%,
+,,,,,,,,,,,,,,Mid-span stress,344.281 gf/mm²,352.93 gf/mm²,2.51%,
