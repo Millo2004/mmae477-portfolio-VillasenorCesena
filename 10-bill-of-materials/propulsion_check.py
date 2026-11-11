@@ -1,154 +1,170 @@
-"""Assignment 10 - 6S quadcopter propulsion chain. Stdlib only.
+#!/usr/bin/env python3
+"""MMAE 477 Assignment 10 — 7-inch propulsion check (reproducible, stdlib only).
 
-All reported numbers are an engineering PRELIMINARY estimate, not flight test.
+Partners: Emilio Villasenor and Veer Thakkar
 
-Sources (URLs), rechecked 2026-11-05:
-Motor maker: https://darwinfpv.com/products/darwinfpv-2307-5-v3-seawater-brushless-motor
-Motor test (manufacturer table reproduced by third party): https://dronemotors.la/motors/darwinfpv-seawater-v3-2307-5
-Battery CNHL: https://chinahobbyline.com/collections/lipo-battery-for-tfl-zonda-1133/products/cnhl-gplus-series-5000mah-22-2v-6s-70c-lipo-battery-with-xt90-plug?variant=42646848274646
-XT90H ratings: https://shop.smc-powers.com/XT90H.html
-Prop caveat: selected MCK V2 variant is not explicitly verified identical to test prop
-ESC SpeedyBee: https://www.speedybee.com/speedybee-f405-v5-55a-stack/
-Prop geometry Gemfan: https://www.gemfanhobby.com/hurricane-51466-v2-pc-3-blade.html
+SOURCE A: user-supplied NEEBRC 2806.5-1300KV manufacturer thrust-test image
+          image(20261106-180012).png (25.2 V; 7042 and 7040 tables).
+SOURCE B: uploaded Electric Motors for Drones.pdf, p.18 (five criteria).
+SOURCE C: frozen part-mass inputs copied from the 7-inch design BOM at the
+          time this standalone script was prepared; 150g frame is an ASSUMPTION.
+Product source references: https://www.amazon.com/dp/B0D3X8GVQ9 ;
+https://geprc.com/product/geprc-taker-f745-bt-8bit-60a-stack/
 
-The manufacturer data below are for 1960KV SeaWater V3 and Gemfan 51466
-at 24V; all test table thrusts are gram-force (gf).
-Bench RPM is measured, not proportional to ESC throttle %.
-An electrical-power-derived torque coefficient is only an UPPER BOUND
-on aerodynamic C_Q, since motor+ESC inefficiencies are unknown.
-The 70C=350A pack rating is ADVERTISED rather than independently tested.
-It clears the course nominal battery-current calculation but the XT90H
-connector/pigtail is only rated to 90A by a distributor. Electrical path
-and sealed-enclosure thermal performance fail or remain unverified.
+No actual throttle-duty curve, motor no-load current, mechanical torque, CAD frame
+mass, battery discharge curve, or calibrated flight-test energy data is available.
+The results are engineering screening estimates, NOT flight approval.
 """
-import csv, math
 from pathlib import Path
+from math import pi
+GEPRC_ESC_A = 60.0
+AMAZON_ESC_A = 50.0
+BATTERY_CELLS = 6
+BATTERY_AH = 6.0
+BATTERY_C_ADVERTISED = 100.0
+BATTERY_NOMINAL_V = 22.2
+TEST_V = 25.2
+USABLE_FRACTION = 0.80
+AUX_POWER_W = 10.0  # ASSUMPTION; includes receiver and future computer/camera
+FRAME_G = 150.0  # UNMEASURED 3D-printed frame, not purchased in BOM
+KV_RPM_PER_V = 1300.0
+DIAMETER_M = 7.0 * 0.0254
 
-# throttle %, measured motor rotor RPM, battery current A, thrust gf at 24V
-BENCH = [
- (10,5000,0.3,45), (20,9000,1.1,151), (30,12900,2.8,327),
- (40,16400,5.3,533), (50,19100,8.4,765), (60,22200,13.1,1013),
- (70,24900,19.6,1298), (80,27100,25.9,1581),
- (90,28700,33.7,1815), (100,31200,43.2,2090)
-]
-MOTORS=4
-BATTERY_CAPACITY_AH=5.0
-USABLE_FRACTION=0.80   # planning assumption: reserve 20%
-BATTERY_NOMINAL_V=22.2
-BENCH_V=24.0
-BATTERY_ADVERTISED_C=70 # CNHL pack claim, NOT independently validated
-CONNECTOR_RATED_A=90 # AMASS XT90H rating (vendor-dependent/test-dependent)
-ESC_CONTINUOUS_A=55
-ELECTRONICS_AVG_A=1.2 # PLACEHOLDER, includes FC and later payload
-PROP_DIAMETER_M=0.1318 # manufacturer states 131.8 mm
-AIR_DENSITY=1.225 # kg/m3, ISA sea-level placeholder
-# Aircraft mass is read from the BOM TOTAL row; update BOM after CAD/weighing.
-with (Path(__file__).parent/'bom.csv').open(newline='') as _f:
-    _rows=list(csv.DictReader(_f))
-MASS_G=float([r['mass_g_each'] for r in _rows if r['section']=='TOTAL'][0])
-ASSUMED_SHAFT_EFFICIENCY=0.80 # NOT measured; only for illustrative Cq estimate
+# NEEBRC image, 25.2V, (thrust_gf, current_A, input_electrical_W, RPM).
+# Manufacturer 'Max' rows omit RPM. Do not invent a full-throttle RPM value.
+CURVES = {
+ 'Gemfan 7042 two-blade': [
+   (300,2.1,53,8430),(495,3.9,98,10540),(698,5.3,134,12360),
+   (905,9.3,234,13960),(1100,12.5,315,15370),(2200,48.0,1210,None)],
+ 'Gemfan 7040 three-blade': [
+   (300,2.3,58,8930),(495,4.1,103,11500),(698,6.3,159,12760),
+   (905,9.3,234,14500),(1100,12.5,315,15680),(2500,46.0,1159,None)]
+}
 
-def interp(x, index):
-    for lo,hi in zip(BENCH[:-1], BENCH[1:]):
-        a,b=lo[index],hi[index]
-        if a<=x<=b:
-            frac=(x-a)/(b-a)
-            return tuple(lo[j]+frac*(hi[j]-lo[j]) for j in range(4))
-    raise ValueError('Requested thrust not bracketed by manufacturer data.')
+def interpolate(curve, thrust_gf):
+    if not curve[0][0] <= thrust_gf <= curve[-1][0]:
+        raise ValueError(f'Hover thrust {thrust_gf:.1f} gf OUTSIDE {curve[0][0]}–{curve[-1][0]} gf table. Extrapolation refused.')
+    for lower, upper in zip(curve, curve[1:]):
+        if lower[0] <= thrust_gf <= upper[0]:
+            r = (thrust_gf-lower[0])/(upper[0]-lower[0])
+            data={}
+            for idx,key in ((1,'current_A'),(2,'power_W'),(3,'rpm')):
+                a,b=lower[idx],upper[idx]
+                data[key]=None if a is None or b is None else a + r*(b-a)
+            return data
+    raise AssertionError('Missing interpolation interval')
 
-def coeffs(point):
-    throttle,rpm,current,thrust_gf=point
-    n=rpm/60 # turns per second
+def motor_coefficients(curve):
+    # Pick 1100gf RPM row for consistent motor-specific prop coefficient estimates.
+    thrust_gf,current,power,rpm=curve[-2]
+    omega=rpm*(2*pi/60)
     thrust_N=thrust_gf*0.00980665
-    Ct=thrust_N/(AIR_DENSITY*n*n*PROP_DIAMETER_M**4)
-    Pin=BENCH_V*current
-    # Cq_upper = Cp_electric/(2*pi). True CQ needs SHAFt POWER and efficiency.
-    Cq_upper=Pin/(2*math.pi*AIR_DENSITY*n**3*PROP_DIAMETER_M**5)
-    return Ct,Cq_upper
+    # Approximation only: Kt*current includes no-load current and losses.
+    kt=60/(2*pi*KV_RPM_PER_V)
+    q_approx=kt*current
+    return {
+      'kT_N_s2_per_rad2': thrust_N/omega**2,
+      'kQ_PROXY_Nm_s2_per_rad2':q_approx/omega**2,
+      'motor_Kt_Nm_per_A':kt,
+      'Q_proxy_Nm_at_1100gf':q_approx,
+      'Q_over_T_proxy_mm':1000*q_approx/thrust_N,
+      'rpm_1100':rpm,
+    }
 
-def main():
-    hover_per_motor=MASS_G/MOTORS
-    hover=interp(hover_per_motor,3)
-    throttle,rpm,current,thr=hover
-    Ct,Cq_upper=coeffs(hover)
-    full=BENCH[-1]
-    ctf,cqf=coeffs(full)
-    Itot_hover=MOTORS*current+ELECTRONICS_AVG_A
-    t_min=60*BATTERY_CAPACITY_AH*USABLE_FRACTION/Itot_hover
-    # Alternative energy-balance interpretation. This explicitly compares 24V bench
-    # motor wattage with a 22.2V nominal LiPo energy budget; motor current at
-    # nominal voltage is not known, so DO NOT treat either as a flight forecast.
-    bench_based_power_W=MOTORS*current*BENCH_V + ELECTRONICS_AVG_A*BATTERY_NOMINAL_V
-    nominal_usable_energy_Wh=BATTERY_CAPACITY_AH*BATTERY_NOMINAL_V*USABLE_FRACTION
-    energy_based_time_min=60*nominal_usable_energy_Wh/bench_based_power_W
-    full_current=MOTORS*full[2]
-    advertised_limit=BATTERY_CAPACITY_AH*BATTERY_ADVERTISED_C
-    print('PRELIMINARY propulsion chain; dry static 24V bench curve:')
-    for title,value,unit in [
-      ('Installed mass incl later (ESTIMATE)',MASS_G,'g'),
-      ('Hover thrust needed / motor',hover_per_motor,'gf'),
-      ('Max tested thrust / motor',full[3],'gf'),
-      ('Static thrust margin ratio',full[3]/hover_per_motor,'x'),
-      ('Hover ESC throttle (interpolated)',throttle,'%'),
-      ('Hover motor RPM (interpolated)',rpm,'rpm'),
-      ('Hover current / motor (interpolated)',current,'A'),
-      ('Total current at hover incl electronics',Itot_hover,'A'),
-      ('Ideal 80%-capacity time by amp-hours, DRY',t_min,'minutes'),
-      ('Sensitivity: usable 22.2V Wh / 24V bench watts',energy_based_time_min,'minutes'),
-      ('20 min allowed total average current',60*BATTERY_CAPACITY_AH*.8/20,'A'),
-      ('Max current / motor',full[2],'A'),
-      ('1.2 * max motor current',1.2*full[2],'A'),
-      ('ESC rated current/channel',ESC_CONTINUOUS_A,'A'),
-      ('Full-throttle 4-motor current',full_current,'A'),
-      ('Battery 70C advertised limit (UNVALIDATED)',advertised_limit,'A'),
-      ('XT90H connector published rated current',CONNECTOR_RATED_A,'A'),
-      ('CT estimated near hover',Ct,''),
-      ('CQ UPPER BOUND near hover from VI',Cq_upper,''),
-      ('CQ illustrative with eta=0.80 at hover',Cq_upper*ASSUMED_SHAFT_EFFICIENCY,''),
-      ('CT estimated at max thrust',ctf,''),
-      ('CQ UPPER BOUND at max from VI',cqf,''),
-      ('CQ illustrative with eta=0.80 at max',cqf*ASSUMED_SHAFT_EFFICIENCY,''),
-    ]: print(f'{title:45s} : {value:9.3f} {unit}')
-    print('\nPASS: ESC >= 1.2 x motor max current:',ESC_CONTINUOUS_A>=1.2*full[2])
-    print('PASS ON PAPER: manufacturer ADVERTISED battery C rating >= 4-motor max:',advertised_limit>=full_current)
-    print('FAIL for sustained 4-motor full draw: published XT90H rated current >= load:',CONNECTOR_RATED_A>=full_current)
-    print('NOT VERIFIED: actual pack continuous capability and wire/connector thermal rise under load')
-    print('UNVERIFIED: hover duty acceptability (lecture threshold not supplied)')
-    print('UNVERIFIED: wet 20-minute endurance; even 24V-bench/22.2V-energy sensitivity is < 20 minutes')
-    print('NOTE: hover-time models have different voltage reference points; neither predicts actual 6S in-flight current.')
-    print('WARNING: bench is 24V, actual battery spans 25.2V to below nominal; ESC/connector current depends on prop and conditions.')
-    print('WARNING: propeller 51466 V2 MCK differs in designation from the bench 51466; matching performance unverified.')
-    print('CAUTION: CT is derived from real RPM/thrust, CQ is only an upper bound from ELECTRICAL input power.')
+# Standalone mass inventory (grams installed on the aircraft).
+# These are explicitly embedded here; the script does NOT read bom.csv or any
+# other external files. Update a value below when actual CAD/scale mass changes.
+# The 7040 three-blade props are comparison parts, not installed at the same
+# time as the baseline 7042 two-blade set. Spare props, radio transmitter, and
+# unprinted PETG filament are not counted in aircraft mass.
+INSTALLED_MASS_G = {
+    'motors_4': 220.0,            # NEEBRC four-pack, 55g per motor
+    'propellers_4': 22.0,        # 7042 2-blade, one set of four; no spares
+    'geprc_stack': 23.3,         # selected GEPRC F745 BT + 60A ESC
+    'battery': 833.0,            # Zeee 6S 6000mAh EC5
+    'RP1': 2.2,                  # ELRS receiver, assumed installed
+    'battery_straps': 17.0,
+    'power_lead': 20.0,
+    'screws_standoffs': 12.0,
+    'signal_harness': 5.0,
+    'later_pi': 12.0,             # future payload allowance
+    'later_camera': 16.0,        # future payload allowance
+    'later_coating': 2.0,        # future coating allowance
+}
 
-    with (Path(__file__).parent/'propulsion_results.csv').open('w',newline='') as f:
-        w=csv.writer(f)
-        w.writerow(['metric','value','units','status_or_note'])
-        for name,val,unit,note in [
-         ('all_up_mass',MASS_G,'g','estimate including later components'),
-         ('thrust_hover_per_motor',hover_per_motor,'gf','mass / 4'),
-         ('thrust_max_per_motor',full[3],'gf','vendor 24V bench'),
-         ('hover_duty_cycle',throttle/100,'fraction','interpolated ESC throttle command'),
-         ('hover_current_total',Itot_hover,'A','electronics current is assumption'),
-         ('hover_time_dry_ideal_Ah_based',t_min,'min','24V bench current applied to nominal Ah; voltage dependence unknown'),
-         ('hover_time_dry_ideal_Wh_sensitivity',energy_based_time_min,'min','80% nominal 22.2V energy divided by 24V bench motor watts + electronics'),
-         ('hover_estimated_electrical_power_24V_bench',bench_based_power_W,'W','bench motor watts plus nominal 22.2V electronics assumed; not battery-realistic model'),
-         ('max_motor_current',full[2],'A','24V bench'),
-         ('esc_required_1p2x',1.2*full[2],'A','lecture requirement'),
-         ('esc_continuous',ESC_CONTINUOUS_A,'A','55A per channel'),
-         ('full_motor_current_4x',full_current,'A','maximum bench sum at 24V, not routine current'),
-         ('battery_advertised_limit',advertised_limit,'A','70C manufacturer marketing claim; passes on paper'),
-         ('xt90h_published_rated_current',CONNECTOR_RATED_A,'A','published 90A rating: less than full bench max'),
-         ('battery_pack_requirement_advertised_pass',int(advertised_limit>=full_current),'bool','advertised C only, not power-path qualification'),
-         ('connector_sustained_max_requirement_pass',int(CONNECTOR_RATED_A>=full_current),'bool','fails against 90A published rated current'),
-         ('ESC_rating_pass',int(ESC_CONTINUOUS_A>=1.2*full[2]),'bool','requires validation of thermal enclosure performance'),
-         ('20min_target_avg_current_max',60*BATTERY_CAPACITY_AH*USABLE_FRACTION/20,'A','80% nominal capacity assumption'),
-         ('ideal_time_at_plus10pct_hover_current',t_min/1.10,'min','illustrative +10% total draw, not rain forecast'),
-         ('ideal_time_at_plus20pct_hover_current',t_min/1.20,'min','illustrative +20% total draw, not rain forecast'),
-         ('Ct_hover',Ct,'dimensionless','measured thrust / interpolated RPM'),
-         ('Cq_upper_hover',Cq_upper,'dimensionless','upper bound; electric input instead of shaft power'),
-         ('Cq_est_hover_eta_0p8',Cq_upper*ASSUMED_SHAFT_EFFICIENCY,'dimensionless','UNVALIDATED proxy from 80% shaft efficiency assumption')]:
-            w.writerow([name,f'{val:.6f}',unit,note])
+def aircraft_mass():
+    # Return a copy so callers cannot accidentally alter the fixed inventory.
+    inventory = INSTALLED_MASS_G.copy()
+    return inventory, sum(inventory.values()) + FRAME_G
 
-if __name__=='__main__': main()
+def run():
+    inventory,mass_g=aircraft_mass()
+    print('7-INCH PROPULSION SCREEN (NEEBRC 2806.5-1300KV, 6S)')
+    print('='*70)
+    print('Mass excluding frame = {:.1f}g; assumed custom frame = {:.1f}g'.format(sum(inventory.values()),FRAME_G))
+    print('All-up aircraft mass (including future airborne equipment) = {:.1f}g'.format(mass_g))
+    print('No purchased frame/pod line; mass placeholder must be replaced after CAD')
+    print('Hover per motor = {:.3f}gf'.format(mass_g/4))
+    print('Battery pack nominal energy = {:.2f}Wh; usable = {:.2f}Wh'.format(BATTERY_AH*BATTERY_NOMINAL_V,BATTERY_AH*BATTERY_NOMINAL_V*USABLE_FRACTION))
+    print('Battery nominal advertised C-current = {:.1f}A (NOT measured connector rating)'.format(BATTERY_AH*BATTERY_C_ADVERTISED))
+    print()
+    for name,curve in CURVES.items():
+        hover=interpolate(curve,mass_g/4)
+        full=curve[-1]
+        coeff=motor_coefficients(curve)
+        esc_required=1.2*full[1]
+        thrust_ratio=(mass_g/4)/full[0]
+        power=4*hover['power_W']+AUX_POWER_W
+        ideal_time=60*BATTERY_AH*BATTERY_NOMINAL_V*USABLE_FRACTION/power
+        margin_time=ideal_time/1.20 # 20% more average electric power (wind/maneuvers)
+        # Ratio of hover rpm to *last measured partial-load* speed is NOT true throttle.
+        rpm_proxy=hover['rpm']/coeff['rpm_1100'] if hover['rpm'] is not None else None
+        print(name)
+        print('-'*len(name))
+        print(f'Hover interpolated: {hover["current_A"]:.3f} A /motor, {hover["power_W"]:.2f} W/motor, {hover["rpm"]:.0f} rpm')
+        print(f'Full manufacturer row: {full[0]:.0f}gf, {full[1]:.1f} A, {full[2]:.0f} W, max RPM NOT REPORTED')
+        print('1) Hover/max thrust = {:.2f}% ({})'.format(100*thrust_ratio,'PASS' if thrust_ratio<=.35 else 'FAIL'))
+        print('2) Hover throttle <60%: NOT VERIFIED (no measured throttle-duty curve).')
+        print('   Hover RPM / last reported 1100gf RPM = {:.1f}% — NOT the throttle command'.format(100*rpm_proxy))
+        print('3) ESC >=1.2 x full motor A: {:.1f}A required; GEPRC 60A = {}; MicoAir 50A = {}'.format(esc_required,'PASS' if GEPRC_ESC_A>=esc_required else 'FAIL','PASS' if AMAZON_ESC_A>=esc_required else 'FAIL'))
+        print('4) Battery 6Ah x 100C (advertised) >=4 x full current: {:.0f}A vs {:.0f}A = PASS on paper ONLY'.format(BATTERY_AH*BATTERY_C_ADVERTISED,4*full[1]))
+        print('5) Hover time: {:.1f}min ideal 80% energy + 10W auxiliary; {:.1f}min with 20% power penalty'.format(ideal_time,margin_time))
+        print('   Torque: motor Kt={:.5f}Nm/A, at 1100gf Q~{:.4f}Nm, Q/T~{:.1f}mm — LOSS-IGNORING proxy, not measured torque'.format(coeff['motor_Kt_Nm_per_A'],coeff['Q_proxy_Nm_at_1100gf'],coeff['Q_over_T_proxy_mm']))
+        print('   kT~{:.3e} N*s2/rad2; kQ proxy~{:.3e} Nm*s2/rad2 from 1100gf row'.format(coeff['kT_N_s2_per_rad2'],coeff['kQ_PROXY_Nm_s2_per_rad2']))
+        print()
+    print('CHECKS BEFORE ORDERING OR FLIGHT:')
+    print('- Battery EC5 plug and wiring NOT validated at 192A worst-case; select tested power path.')
+    print('- Battery, actual mass, and frame/CAD mounting + prop clearance must be measured.')
+    print('- Full throttle motor RPM, true hover throttle duty, shaft torque & flight time need bench/flight tests.')
+    print('- Installer must verify exact brand, seller, stack harness, firmware and actual prices.')
+    print('- Do not claim weatherproofing or full-throttle safety based on this calculation.')
 
-input("\nPress Enter to exit...")
+if __name__ == '__main__':
+    # Show the execution location first: it helps identify an old Windows copy
+    # and ensures the user sees a message even if BOM loading fails.
+    import sys
+    import traceback
+
+    print('MMAE 477 — Assignment 10: 7-inch propulsion calculations', flush=True)
+    print('Partners: Emilio Villasenor and Veer Thakkar', flush=True)
+    print('Running script:', Path(__file__).resolve(), flush=True)
+    print('Standalone mode: all mass and propulsion inputs are defined inside this file.', flush=True)
+    print('', flush=True)
+
+    exit_code = 0
+    try:
+        run()
+        print('\nCalculation completed successfully.', flush=True)
+    except Exception:
+        exit_code = 1
+        print('\nERROR: The propulsion calculation could not finish.', flush=True)
+        print('See the error below. No external files are needed.', flush=True)
+        traceback.print_exc(file=sys.stdout)
+    finally:
+        sys.stdout.flush()
+        try:
+            input('\nPress Enter to close...')
+        except EOFError:
+            # Headless testing / redirected standard input.
+            pass
+    raise SystemExit(exit_code)
