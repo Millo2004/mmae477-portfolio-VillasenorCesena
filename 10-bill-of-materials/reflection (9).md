@@ -1,6 +1,6 @@
 # Reflection — bill of materials (7-inch drone)
 
-**Partners:** [PARTNER 1] and [PARTNER 2]  
+**Partners:** Emilio Villasenor and Veer Thakkar
 **Design date:** 2026-11-10  
 **Status:** Joint review and physical checks are still required; reported figures are a design screening, not test results.
 
