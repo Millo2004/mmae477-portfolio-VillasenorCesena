@@ -1,6 +1,6 @@
 # AI log — bill of materials
 
-**Partners:** [PARTNER 1] and [PARTNER 2]  
+**Partners:** Emilio Villasenor and Veer Thakkar
 **AI used:** ChatGPT (assistance with product discovery, BOM reconciliation, propulsion screening and documentation)  
 **Date of audit:** 2026-11-10
 
