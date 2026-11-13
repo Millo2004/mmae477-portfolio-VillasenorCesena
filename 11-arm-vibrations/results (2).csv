@@ -1,0 +1,12 @@
+quantity,value,units
+bare_f1_vertical,83.105,Hz
+bare_f1_lateral,186.986,Hz
+motor_f1_vertical,25.638,Hz
+motor_f1_lateral,57.686,Hz
+motor_f2_vertical,373.555,Hz
+peak_1P_lateral,0.005940,mm
+peak_BPF_vertical,0.0005137,mm
+peak_2BPF_vertical,1.831e-05,mm
+modified_beam_mass,27.341,g
+modified_f1_vertical,20.646,Hz
+modified_f1_lateral,46.453,Hz
