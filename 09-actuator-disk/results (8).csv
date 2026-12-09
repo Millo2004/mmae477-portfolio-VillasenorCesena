@@ -1,0 +1,12 @@
+quantity,unit,value
+vehicle_mass,kg,1.3345
+propeller_diameter,m,0.1778
+comparison_diameter,m,0.2032
+hover_rotor_rpm,rpm,
+hover_thrust_per_rotor,N,3.27286
+induced_air_speed,m/s,7.33507
+total_ideal_hover_power,W,96.02662
+comparison_ideal_hover_power,W,84.02329
+power_ratio_comparison_to_installed,dimensionless,0.87500
+inflow_ratio,dimensionless,
+thrust_coefficient_tip_speed,dimensionless,
