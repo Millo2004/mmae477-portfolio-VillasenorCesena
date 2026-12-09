@@ -1,0 +1,27 @@
+﻿step,quantity,value,units,source / notes
+1,vehicle weight W,1284.5,g,Calculated sum of sizing-table.csv; 100g frame and 20g wiring per lab; not current 150g-frame design.
+1,battery cell count,6,S,Zeee selected 6S; https://www.amazon.com/dp/B07ZV5DDWQ
+1,battery nominal voltage V,22.2,V,"6 x 3.7V nominal. NEEBRC thrust image was tested at 25.2V FULL charge, not nominal; see reflection."
+2,hover thrust per motor T_hover,321.125,g,W / 4; symmetric quadcopter.
+3,motor (name and KV),NEEBRC 2806.5 V2 1300KV,,https://manuals.plus/asin/B0D3X8GVQ9; 55g per motor; max continuous 45A vendor spec.
+3,propeller,"Gemfan Flash 7042, 7in, 2-blade",,"NEEBRC seller test chart, 25.2V; https://manuals.plus/asin/B0D3X8GVQ9 ; uploaded motor-test image(20261106-180012).png; manufacturer data, not independent; Independent E-Drone test uses HQ7x4x3/HQ7x3.5x3 THREE-blade, NOT this two-blade Gemfan7042: https://www.youtube.com/watch?v=DKTgFedLwPg"
+3,thrust table source,Exact-prop NEEBRC seller chart + independent E-Drone bench comparison (different propellers),,"Exact Gemfan Flash 7042 (2-blade) numerical points from NEEBRC seller at 25.2V: https://manuals.plus/asin/B0D3X8GVQ9 . INDEPENDENT E-Drone/Є-Дрон bench spreadsheet supplied by student: video https://www.youtube.com/watch?v=DKTgFedLwPg , 27:22 NeebRC 2806.5 1300KV (sheet shorthand says 2807); tested HQ 7x4x3 and HQ 7x3.5x3 THREE-blade at 22.2V supply, full-load at approximately 24V 6S Li-ion. HQ7x4x3 points 250gf/2.04A and 500gf/4.87A, 1000gf/11.91A, maximum 2433gf/43.3A; not a Gemfan7042 verification. Exact motor revision/V2 not independently confirmed. Distinguish independent motor comparison from exact prop validation."
+3,hover throttle,30.06,%,"PROXY, not a measured NEEBRC value: T-Motor F90 KV1300/GF7042 319.66gf @30%, 433.50gf @35%, ~24.2V, interpolate to 321.125gf. OTHER MOTOR: https://www.ligpower.com/product/f90-fpv-motor.html"
+3,hover current (battery),2.295,A,"Per-motor linear interpolation of NEEBRC seller test at 25.2V: 300gf/2.1A and 495gf/3.9A. NEEBRC seller test chart, 25.2V; https://manuals.plus/asin/B0D3X8GVQ9 ; uploaded motor-test image(20261106-180012).png; manufacturer data, not independent; Cross-check only: independent NeebRC with HQ7x4x3 3-blade at nominal 22.2V interpolates to 2.845A for 321.125gf (250gf/2.04A; 500gf/4.87A), vs 2.295A manufacturer Gemfan7042 at 25.2V; different prop/voltage, do NOT replace selected configuration."
+3,hover rpm,8659,rpm,"Per-motor linear interpolation NEEBRC test 300gf/8430rpm and 495gf/10540rpm, both 25.2V; NEEBRC seller test chart, 25.2V; https://manuals.plus/asin/B0D3X8GVQ9 ; uploaded motor-test image(20261106-180012).png; manufacturer data, not independent"
+3,full-throttle thrust T_max,2200,g,"Per motor Gemfan7042, NEEBRC seller test 25.2V; NEEBRC seller test chart, 25.2V; https://manuals.plus/asin/B0D3X8GVQ9 ; uploaded motor-test image(20261106-180012).png; manufacturer data, not independent"
+3,full-throttle current I_max,48,A,"Per motor 25.2V, NEEBRC seller test; this EXCEEDS motor catalog max continuous 45A and needs time/temperature check. https://manuals.plus/asin/B0D3X8GVQ9; Independent E-Drone NeebRC + HQ7x4x3 3blade maximum at ~24V: 43.3A / 2433gf; NOT a direct validation of 48A for Gemfan7042 at 25.2V."
+3,full-throttle rpm,21736,rpm,ESTIMATE ONLY: NEEBRC full-throttle RPM cell says Max; estimated 15370*sqrt(2200/1100) using thrust~rpm^2. Not a reported measurement. Same-prop T-Motor F90 at 100% throttle independently reports a different motor 21357rpm @23.54V: https://www.ligpower.com/product/f90-fpv-motor.html
+3,hover margin T_hover / T_max,14.60,%,<=35% PASS based on vendor static thrust at 25.2V; W=1284.5g.
+4,no-load speed KV x V,28860,rpm,"1300KV x 22.2V nominal = 28860 rpm, per assignment; note full-throttle test used 25.2V."
+4,full-throttle rpm / no-load speed,0.753,-,"MODEL-DEPENDENT: inferred 25.2V full rpm / NOMINAL 22.2V no-load RPM; mixed-voltage comparison, not direct experimental validation. ESTIMATE ONLY: NEEBRC full-throttle RPM cell says Max; estimated 15370*sqrt(2200/1100) using thrust~rpm^2. Not a reported measurement."
+4,torque constant Kt,0.007346,N m/A,"9.55 / 1300KV, lecture approximation."
+4,hover motor current I_battery / throttle,7.634,A,2.295A / 0.30064 PWM proxy; throttle not directly measured.
+4,hover torque,0.05608,N m,"Kt * approximate motor current. Electrical approximation includes losses/no-load current, not a measured shaft torque."
+4,hover torque,5718,gf mm,Q_Nm x 101972; proxy throttle makes this estimated.
+4,Q/T at hover,17.81,mm,"Compare with Lab07 assumed 15mm; from estimated electrical torque, not measured kQ/kT."
+5,ESC rating per motor,60,A,GEPRC H60 BLS ESC 60A CONTINUOUS per channel; minimum 1.2*48=57.6A -> PASS; https://geprc.com/product/geprc-taker-f745-bt-8bit-60a-stack/
+5,battery capacity,6000,mAh,Zeee 6S 6000mAh EC5; https://www.amazon.com/dp/B07ZV5DDWQ
+5,battery C-rating,100,C,"ADVERTISED, not independently validated; https://www.amazon.com/dp/B07ZV5DDWQ"
+5,battery maximum current,600,A,"6Ah*100C=600A advertised vs 4*48=192A -> nominal PASS, connector/pigtail current NOT validated."
+6,estimated hover time,31.37,min,"60*0.8*6Ah/(4*2.295A) = ideal hover ONLY, no receiver/FC/camera overhead, wind, voltage sag, flight maneuver. >=5 min PASS on paper.; Independent nominal-voltage NeebRC + HQ7x4x3 3blade cross-check yields 25.31min using 2.845A, DIFFERENT prop. 31.37min original exact-prop seller-data result remains unchanged."

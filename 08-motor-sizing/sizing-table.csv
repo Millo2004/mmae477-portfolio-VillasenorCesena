@@ -1,0 +1,15 @@
+﻿component,qty_onboard,mass_each_g,installed_mass_g,mass_basis,part_link,source / notes
+Custom PETG frame,1,100.00,100.00,lab prescribed,https://www.amazon.com/s?k=SUNLU+PETG+1.75mm+1kg,100g required by Lab 08 (not current 150g CAD design estimate); print mass still unverified.
+Motor: NEEBRC 2806.5 1300KV,4,55.00,220.00,selected / on board,https://www.amazon.com/dp/B0D3X8GVQ9,55g each per NEEBRC V2 product sheet; 4 motors (motor 4-pack bought qty=1).
+"Propeller: Gemfan Flash 7042, 2-blade",4,5.50,22.00,selected / on board,https://www.amazon.com/dp/B07FN5ZPWH,"4 installed, 5.5g each provisional; spare props and 7040 alternative excluded."
+Flight controller + ESC: GEPRC TAKER F745 BT + H60 60A,1,23.30,23.30,selected / on board,https://geprc.com/product/geprc-taker-f745-bt-8bit-60a-stack/,8.4g FC + 14.9g ESC; ESC rating 60A per channel.
+Battery: Zeee 6S 6000mAh 100C EC5,1,833.00,833.00,selected / on board,https://www.amazon.com/dp/B07ZV5DDWQ,"833g listed, 22.2V nominal, 25.2V full, 100C advertised (not independently validated)."
+Wiring including EC5 power lead,1,20.00,20.00,lab prescribed,https://www.amazon.com/s?k=EC5+male+high+current+pigtail+8AWG,"20g FIXED by Lab 08; replaces 20g lead, DO NOT count lead again; rated connector/wire not verified."
+RadioMaster RP1 V2 ELRS receiver,1,2.20,2.20,selected / on board,https://www.amazon.com/dp/B0DYHNFRP9,"Radio transmitter and two 18650 cells remain on ground, excluded."
+Battery straps,1,17.00,17.00,selected / on board,https://www.amazon.com/s?k=FPV+drone+Kevlar+battery+straps+300mm+2+pack,17g assumed installed pair.
+"Motor/stack screws, standoffs and dampers",1,12.00,12.00,allowance,https://www.amazon.com/s?k=M3+drone+flight+controller+standoff+screws,12g estimated; varies with final mounts.
+ESC signal harness + capacitor,1,5.00,5.00,allowance,https://geprc.com/product/geprc-taker-f745-bt-8bit-60a-stack/,"5g harness/capacitor allowance, separate from prescribed 20g main wiring."
+Companion computer: Raspberry Pi Zero 2 W,1,12.00,12.00,future onboard allowance,https://www.raspberrypi.com/products/raspberry-pi-zero-2-w/,Future fit/mass allowance; not presently purchased.
+Camera: RunCam Thumb Pro W,1,16.00,16.00,future onboard allowance,https://shop.runcam.com/runcam-thumb-pro-w/,Future fit/mass allowance; not presently purchased.
+Conformal-coating film mass,1,2.00,2.00,future onboard allowance,https://www.mgchemicals.com/,Provisional cured coating mass; non-weatherproofed test configuration.
+TOTAL AIRBORNE MASS W,,,1284.50,sum of installed masses,,"Excludes ground transmitter and batteries, spare 7042/7040 propellers, unprinted stock filament. Fixed 100g frame + 20g wiring per assignment."
